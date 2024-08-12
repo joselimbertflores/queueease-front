@@ -13,10 +13,10 @@ export class CreateBranchDto {
 
   static fromForm(form: any, services: string[], videos: string[]) {
     return new CreateBranchDto({
-      name: form['name'],
       marqueeMessage: form['marqueeMessage'],
-      videos: videos,
       services: services,
+      name: form['name'],
+      videos: videos,
     });
   }
   

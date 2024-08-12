@@ -68,6 +68,7 @@ index: any;
   }
 
   ngOnInit(): void {
+    console.log(this.branch);
     this._loadFormData();
   }
 

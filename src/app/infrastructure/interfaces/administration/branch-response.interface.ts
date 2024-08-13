@@ -4,5 +4,10 @@ export interface brachResponse {
   id: string;
   name: string;
   services: serviceResponse[];
-  videos: string[];
+  videos: video[];
+}
+
+interface video {
+  name: string;
+  url: string;
 }

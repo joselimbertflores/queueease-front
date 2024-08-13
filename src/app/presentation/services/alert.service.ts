@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { DialogService } from 'primeng/dynamicdialog';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { AlertComponent } from '../components';
 
 interface alertConfig {
@@ -36,7 +36,11 @@ export class AlertService {
     });
   }
 
-  question(header: string, description: string, width: number = 30) {
+  question(
+    header: string,
+    description: string,
+    width: number = 30
+  ): Observable<boolean> {
     const ref = this.dialogService.open(AlertComponent, {
       header: header,
       data: {
@@ -52,7 +56,6 @@ export class AlertService {
     return ref.onClose;
   }
 
-
   loadingOn() {
     this.loader.next(true);
   }
@@ -60,6 +63,4 @@ export class AlertService {
   loadingOff() {
     this.loader.next(false);
   }
-
-  
 }

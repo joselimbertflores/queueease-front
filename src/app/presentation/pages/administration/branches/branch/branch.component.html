@@ -25,32 +25,34 @@
           </div>
         </div>
       </form>
-      <div class="card mt-3">
-        <span class="p-fluid">
-          <p-autoComplete
-            styleClass="w-full"
-            appendTo="body"
-            [forceSelection]="true"
-            [(ngModel)]="selectedServices"
-            [suggestions]="services()"
-            (completeMethod)="searchServices($event.query)"
-            field="name"
-            [multiple]="true"
-            [forceSelection]="true"
-            placeholder="Buscar servicios"
-            emptyMessage="Sin resultados"
-          />
-        </span>
+      <div class="field col-12 px-0">
+        <label for="name">Servicios</label>
+        <p-autoComplete
+          styleClass="w-full"
+          appendTo="body"
+          [forceSelection]="true"
+          [(ngModel)]="selectedServices"
+          [suggestions]="services()"
+          (completeMethod)="searchServices($event.query)"
+          field="name"
+          [multiple]="true"
+          [forceSelection]="true"
+          placeholder="Buscar servicios"
+          emptyMessage="Sin resultados"
+        />
       </div>
+      <pre>{{ fileNamesToUpload | json }}</pre>
     </p-tabPanel>
     <p-tabPanel header="Multimedia">
-      <p-fileUpload
+      <!-- <p-fileUpload
         #fileUpload
         [multiple]="true"
         accept="video/*"
-        chooseLabel="Seleccionar archivos"
+        chooseLabel="Agregar"
+        uploadLabel="Subir"
         styleClass="w-full mb-3"
         [maxFileSize]="maxFileSize"
+        (onUpload)="upload($event.files)"
       >
         <ng-template pTemplate="header"> Livedeos </ng-template>
         <ng-template
@@ -120,6 +122,49 @@
           </div>
           }
         </div>
+      </div> -->
+
+      <p-fileUpload
+        #fileUpload
+        [multiple]="true"
+        accept="video/*"
+        chooseLabel="Seleccionar"
+        uploadLabel="Cargar"
+        [showCancelButton]="false"
+        [customUpload]="true"
+        (uploadHandler)="onUploadVideos($event.files)"
+      >
+        <ng-template pTemplate="header"> Livedeos </ng-template>
+        <ng-template pTemplate="content" let-files>
+          <div class="flex flex-wrap p-0 sm:p-5 gap-5">
+            <div
+              *ngFor="let url of files; let i = index"
+              class="card m-0 px-6 flex flex-column border-1 surface-border align-items-center gap-3"
+            >
+              <span class="font-semibold">{{ url.name }}</span>
+              <p-badge value="Pending" severity="warning" />
+              <p-button
+                icon="pi pi-times"
+                [outlined]="true"
+                [rounded]="true"
+                severity="danger"
+                (onClick)="fileUpload.remove($event, i)"
+              />
+            </div>
+          </div>
+        </ng-template>
+      </p-fileUpload>
+      <div class="grid">
+        @for (item of videos(); track $index) {
+        <div class="col-6 relative">
+          <video [src]="item.url" class="w-full" controls></video>
+          <p-button
+            icon="pi pi-trash"
+            class="absolute absolute top-0 right-0"
+            (onClick)="removeUploadedVideo(item.name)"
+          />
+        </div>
+        }
       </div>
     </p-tabPanel>
   </p-tabView>

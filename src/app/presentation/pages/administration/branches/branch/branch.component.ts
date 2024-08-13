@@ -5,6 +5,7 @@ import {
   DestroyRef,
   OnInit,
   ViewChild,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -23,10 +24,19 @@ import {
   brachResponse,
   serviceResponse,
 } from '../../../../../infrastructure/interfaces';
-import { BranchService, ServiceService } from '../../../../services';
+import {
+  AlertService,
+  BranchService,
+  ServiceService,
+} from '../../../../services';
 import { PrimengModule } from '../../../../../primeng.module';
 import { SecureUrlPipe } from '../../../../pipes/secure-url.pipe';
 import { BadgeModule } from 'primeng/badge';
+
+interface video {
+  url: string;
+  name: string;
+}
 @Component({
   selector: 'app-branch',
   standalone: true,
@@ -49,44 +59,66 @@ export class BranchComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   branch?: brachResponse = inject(DynamicDialogConfig).data;
   private searchSubject$ = new Subject<string>();
+  private alertService = inject(AlertService);
 
   services = signal<serviceResponse[]>([]);
   selectedServices: serviceResponse[] = [];
 
+  fileNamesToUpload: string[] = [];
   FormBranch: FormGroup = this.fb.group({
     name: ['', Validators.required],
     marqueeMessage: ['', Validators.required],
   });
+  videos = signal<video[]>([]);
 
   @ViewChild('fileUpload') fileUpload!: FileUpload;
-  previewVideos = signal<string[]>([]);
-  videos: string[] = [];
-index: any;
 
   constructor() {
     this._listenDropdowChange();
   }
 
   ngOnInit(): void {
-    console.log(this.branch);
     this._loadFormData();
   }
 
   save() {
     if (this.FormBranch.invalid) return;
-    const serviceIds = this.selectedServices.map(({ id }) => id);
+    const services = this.selectedServices.map(({ id }) => id);
     const subscription = this.branch
       ? this.brachService.update(this.branch.id, {
-          services: serviceIds,
-          videos: this.videos,
+          services: services,
+          videos: this.fileNamesToUpload,
           ...this.FormBranch.value,
         })
       : this.brachService.create(
           this.FormBranch.value,
-          serviceIds,
-          this.videos
+          services,
+          this.fileNamesToUpload
         );
     subscription.subscribe((branch) => this.ref.close(branch));
+
+    this.brachService
+      .uploadVideos(this.fileUpload.files)
+      .pipe(
+        switchMap(({ files }) => {
+          this.fileNamesToUpload.push(...files);
+          const subscription = this.branch
+            ? this.brachService.update(this.branch.id, {
+                services,
+                videos: this.fileNamesToUpload,
+                ...this.FormBranch.value,
+              })
+            : this.brachService.create(
+                this.FormBranch.value,
+                services,
+                this.fileNamesToUpload
+              );
+          return subscription;
+        })
+      )
+      .subscribe((data) => {
+        this.ref.close(data);
+      });
   }
 
   onFilterDropdown(term: string) {
@@ -100,15 +132,21 @@ index: any;
       .subscribe((services) => this.services.set(services));
   }
 
-  onSelectFiles(files: File[]) {
+  onSelectFiles(files: File[]) {}
+
+  upload(files: File[]) {
+    console.log('upload files', files);
+  }
+
+  onUploadVideos(files: File[]): void {
     this.brachService.uploadVideos(files).subscribe((data) => {
-      this.videos.push(...data.files);
-      this.previewVideos.update((values) => [
-        ...values,
-        ...files.map((el) => URL.createObjectURL(el)),
-      ]);
-      this.fileUpload.clear();
+      this.fileNamesToUpload.push(...data.files);
     });
+  }
+
+  removeUploadedVideo(name: string) {
+    this.fileNamesToUpload = this.fileNamesToUpload.filter((el) => el !== name);
+    this.videos.update((values) => values.filter((el) => el.name !== name));
   }
 
   onSelectService(service: serviceResponse) {
@@ -138,13 +176,12 @@ index: any;
       .subscribe((services) => this.services.set(services));
   }
 
-  private _loadFormData() {
+  private _loadFormData(): void {
     if (!this.branch) return;
     const { services, videos, ...props } = this.branch;
     this.FormBranch.patchValue({ ...props });
+    this.fileNamesToUpload = videos.map((el) => el.name);
+    this.videos.set(videos);
     this.selectedServices = services;
-    this.previewVideos.set(videos);
   }
-
-
 }

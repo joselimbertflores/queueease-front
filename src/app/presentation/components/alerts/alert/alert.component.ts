@@ -26,6 +26,6 @@ export class AlertComponent {
   }
 
   cancel() {
-    this.dialogRef.close(null);
+    this.dialogRef.close(false);
   }
 }

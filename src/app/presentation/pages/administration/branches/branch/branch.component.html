@@ -41,89 +41,8 @@
           emptyMessage="Sin resultados"
         />
       </div>
-      <pre>{{ fileNamesToUpload | json }}</pre>
     </p-tabPanel>
     <p-tabPanel header="Multimedia">
-      <!-- <p-fileUpload
-        #fileUpload
-        [multiple]="true"
-        accept="video/*"
-        chooseLabel="Agregar"
-        uploadLabel="Subir"
-        styleClass="w-full mb-3"
-        [maxFileSize]="maxFileSize"
-        (onUpload)="upload($event.files)"
-      >
-        <ng-template pTemplate="header"> Livedeos </ng-template>
-        <ng-template
-          pTemplate="content"
-          let-files
-          let-uploadedFiles="uploadedFiles"
-          let-removeFileCallback="removeFileCallback"
-          let-removeUploadedFileCallback="removeUploadedFileCallback"
-        >
-          <div *ngIf="files?.length > 0">
-            <div class="flex flex-column">
-              <div
-                *ngFor="let file of files; let i = index"
-                class="card m-0 px-6 flex flex-column border-1 surface-border align-items-center gap-3"
-              >
-              <video controls [src]="file.objectURL" class="w-full"></video>
-                <p-badge value="Pendiente" severity="warning" />
-                <p-button icon="pi pi-times" [outlined]="true" [rounded]="true" severity="danger" (onClick)="removeFileCallback" />
-               
-              </div>
-            </div>
-          </div>
-          <div *ngIf="uploadedFiles?.length > 0">
-            <h5>Completed</h5>
-            <div class="flex flex-wrap p-0 sm:p-5 gap-5">
-              <div
-                *ngFor="let file of uploadedFiles; let i = index"
-                class="card m-0 px-6 flex flex-column border-1 surface-border align-items-center gap-3"
-              >
-                <div>
-                  <img
-                    role="presentation"
-                    [alt]="file.name"
-                    [src]="file.objectURL"
-                    width="100"
-                    height="50"
-                  />
-                </div>
-                <span class="font-semibold">{{ file.name }}</span>
-
-                <p-button
-                  icon="pi pi-times"
-                  [outlined]="true"
-                  [rounded]="true"
-                  severity="danger"
-                />
-              </div>
-            </div>
-          </div>
-        </ng-template>
-      </p-fileUpload>
-      <div class="card overflow-y-scroll max-h-30rem">
-        <div class="grid w-full">
-          @for (item of previewVideos(); track $index) {
-          <div class="col-12 md:col-6">
-            <div class="relative">
-              <div
-                class="static bg-primary-100 p-3 border-round"
-                style="min-width: 300px; min-height: 150px"
-              >
-                <video controls [src]="item" class="w-full"></video>
-                <div class="absolute top-0 right-0">
-                  <p-button icon="pi pi-times" />
-                </div>
-              </div>
-            </div>
-          </div>
-          }
-        </div>
-      </div> -->
-
       <p-fileUpload
         #fileUpload
         [multiple]="true"
@@ -131,41 +50,50 @@
         chooseLabel="Seleccionar"
         uploadLabel="Cargar"
         [showCancelButton]="false"
+        [showUploadButton]="false"
         [customUpload]="true"
-        (uploadHandler)="onUploadVideos($event.files)"
       >
-        <ng-template pTemplate="header"> Livedeos </ng-template>
+        <ng-template pTemplate="header"> </ng-template>
         <ng-template pTemplate="content" let-files>
-          <div class="flex flex-wrap p-0 sm:p-5 gap-5">
-            <div
-              *ngFor="let url of files; let i = index"
-              class="card m-0 px-6 flex flex-column border-1 surface-border align-items-center gap-3"
-            >
-              <span class="font-semibold">{{ url.name }}</span>
-              <p-badge value="Pending" severity="warning" />
-              <p-button
-                icon="pi pi-times"
-                [outlined]="true"
-                [rounded]="true"
-                severity="danger"
-                (onClick)="fileUpload.remove($event, i)"
-              />
+          <div class="grid">
+            @for (file of files; track $index) {
+            <div class="col-6">
+              <div class="surface-card shadow-2 p-2 border-round">
+                <video
+                  [src]="file | localVideoUrl"
+                  class="h-10rem w-full"
+                  controls
+                ></video>
+                <div
+                  class="flex align-items-center justify-content-between flex-wrap mt-2"
+                >
+                  <p-tag severity="warning" value="Pendiente" />
+                  <p-button
+                    icon="pi pi-trash"
+                    (onClick)="fileUpload.remove($event, $index)"
+                  />
+                </div>
+              </div>
             </div>
+            } @for (video of videos(); track $index) {
+            <div class="col-6">
+              <div class="surface-card shadow-2 p-2 border-round">
+                <video [src]="video" class="h-10rem w-full" controls></video>
+                <div
+                  class="flex align-items-center justify-content-between flex-wrap mt-2"
+                >
+                  <p-tag severity="success" value="Completado" />
+                  <p-button
+                    icon="pi pi-trash"
+                    (onClick)="removeUploadedFile(video)"
+                  />
+                </div>
+              </div>
+            </div>
+            }
           </div>
         </ng-template>
       </p-fileUpload>
-      <div class="grid">
-        @for (item of videos(); track $index) {
-        <div class="col-6 relative">
-          <video [src]="item.url" class="w-full" controls></video>
-          <p-button
-            icon="pi pi-trash"
-            class="absolute absolute top-0 right-0"
-            (onClick)="removeUploadedVideo(item.name)"
-          />
-        </div>
-        }
-      </div>
     </p-tabPanel>
   </p-tabView>
 </div>

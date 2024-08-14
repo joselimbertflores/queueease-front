@@ -4,10 +4,9 @@ import {
   Component,
   DestroyRef,
   OnInit,
-  ViewChild,
-  computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -16,10 +15,13 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { FileUpload, UploadEvent } from 'primeng/fileupload';
+import { FileUpload } from 'primeng/fileupload';
+import { BadgeModule } from 'primeng/badge';
+
 import {
   brachResponse,
   serviceResponse,
@@ -31,12 +33,8 @@ import {
 } from '../../../../services';
 import { PrimengModule } from '../../../../../primeng.module';
 import { SecureUrlPipe } from '../../../../pipes/secure-url.pipe';
-import { BadgeModule } from 'primeng/badge';
+import { LocalVideoUrlPipe } from '../../../../pipes/local-video-url.pipe';
 
-interface video {
-  url: string;
-  name: string;
-}
 @Component({
   selector: 'app-branch',
   standalone: true,
@@ -47,15 +45,17 @@ interface video {
     PrimengModule,
     SecureUrlPipe,
     BadgeModule,
+    LocalVideoUrlPipe,
   ],
   templateUrl: './branch.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BranchComponent implements OnInit {
+  private dialogRef = inject(DynamicDialogRef);
+  private formBuilder = inject(FormBuilder);
+
   private brachService = inject(BranchService);
   private serviceService = inject(ServiceService);
-  private ref = inject(DynamicDialogRef);
-  private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   branch?: brachResponse = inject(DynamicDialogConfig).data;
   private searchSubject$ = new Subject<string>();
@@ -64,14 +64,12 @@ export class BranchComponent implements OnInit {
   services = signal<serviceResponse[]>([]);
   selectedServices: serviceResponse[] = [];
 
-  fileNamesToUpload: string[] = [];
-  FormBranch: FormGroup = this.fb.group({
+  fileUpload = viewChild.required<FileUpload>('fileUpload');
+  videos = signal<string[]>([]);
+  FormBranch: FormGroup = this.formBuilder.group({
     name: ['', Validators.required],
     marqueeMessage: ['', Validators.required],
   });
-  videos = signal<video[]>([]);
-
-  @ViewChild('fileUpload') fileUpload!: FileUpload;
 
   constructor() {
     this._listenDropdowChange();
@@ -83,42 +81,24 @@ export class BranchComponent implements OnInit {
 
   save() {
     if (this.FormBranch.invalid) return;
-    const services = this.selectedServices.map(({ id }) => id);
-    const subscription = this.branch
-      ? this.brachService.update(this.branch.id, {
-          services: services,
-          videos: this.fileNamesToUpload,
-          ...this.FormBranch.value,
-        })
-      : this.brachService.create(
-          this.FormBranch.value,
-          services,
-          this.fileNamesToUpload
-        );
-    subscription.subscribe((branch) => this.ref.close(branch));
-
     this.brachService
-      .uploadVideos(this.fileUpload.files)
+      .uploadVideos(this.fileUpload().files)
       .pipe(
-        switchMap(({ files }) => {
-          this.fileNamesToUpload.push(...files);
-          const subscription = this.branch
-            ? this.brachService.update(this.branch.id, {
-                services,
-                videos: this.fileNamesToUpload,
-                ...this.FormBranch.value,
-              })
-            : this.brachService.create(
-                this.FormBranch.value,
-                services,
-                this.fileNamesToUpload
-              );
-          return subscription;
-        })
+        switchMap((uploadedFiles) =>
+          this._buildSaveMethod(
+            [],
+            [
+              ...this.videos().map((video) => video.split('/').pop() ?? ''),
+              ...uploadedFiles.files,
+            ]
+          )
+        )
       )
-      .subscribe((data) => {
-        this.ref.close(data);
-      });
+      .subscribe((branch) => this.dialogRef.close(branch));
+  }
+
+  removeUploadedFile(name: string): void {
+    this.videos.update((values) => values.filter((video) => video !== name));
   }
 
   onFilterDropdown(term: string) {
@@ -132,23 +112,6 @@ export class BranchComponent implements OnInit {
       .subscribe((services) => this.services.set(services));
   }
 
-  onSelectFiles(files: File[]) {}
-
-  upload(files: File[]) {
-    console.log('upload files', files);
-  }
-
-  onUploadVideos(files: File[]): void {
-    this.brachService.uploadVideos(files).subscribe((data) => {
-      this.fileNamesToUpload.push(...data.files);
-    });
-  }
-
-  removeUploadedVideo(name: string) {
-    this.fileNamesToUpload = this.fileNamesToUpload.filter((el) => el !== name);
-    this.videos.update((values) => values.filter((el) => el.name !== name));
-  }
-
   onSelectService(service: serviceResponse) {
     const duplicate = this.selectedServices.find(({ id }) => id === service.id);
     if (duplicate) {
@@ -159,7 +122,7 @@ export class BranchComponent implements OnInit {
   }
 
   get isFormValid(): boolean {
-    return this.FormBranch.valid && this.selectedServices.length > 0;
+    return this.FormBranch.valid;
   }
 
   get maxFileSize() {
@@ -180,8 +143,21 @@ export class BranchComponent implements OnInit {
     if (!this.branch) return;
     const { services, videos, ...props } = this.branch;
     this.FormBranch.patchValue({ ...props });
-    this.fileNamesToUpload = videos.map((el) => el.name);
     this.videos.set(videos);
     this.selectedServices = services;
+  }
+
+  private _buildSaveMethod(services: string[], videos: string[]) {
+    return this.branch
+      ? this.brachService.update(this.branch.id, {
+          services,
+          videos,
+          ...this.FormBranch.value,
+        })
+      : this.brachService.create({
+          services,
+          videos,
+          form: this.FormBranch.value,
+        });
   }
 }

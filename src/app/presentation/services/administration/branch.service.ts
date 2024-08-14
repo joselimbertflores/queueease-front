@@ -7,6 +7,11 @@ import {
   CreateBranchDto,
 } from '../../../infrastructure';
 
+interface branchProps {
+  form: Object;
+  services: string[];
+  videos: string[];
+}
 @Injectable({
   providedIn: 'root',
 })
@@ -24,7 +29,7 @@ export class BranchService {
     );
   }
 
-  create(form: Object, services: string[], videos: string[]) {
+  create({ form, services, videos }: branchProps) {
     const branchDto = CreateBranchDto.fromForm(form, services, videos);
     return this.http.post<brachResponse>(`${this.url}`, branchDto);
   }

@@ -86,7 +86,7 @@ export class BranchComponent implements OnInit {
       .pipe(
         switchMap((uploadedFiles) =>
           this._buildSaveMethod(
-            [],
+            this.selectedServices.map(({ id }) => id),
             [
               ...this.videos().map((video) => video.split('/').pop() ?? ''),
               ...uploadedFiles.files,

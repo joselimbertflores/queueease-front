@@ -33,7 +33,6 @@ export class ReportWorkComponent implements OnInit {
 
   getData() {
     this.reportService.getWorkDetails(this.reportDate).subscribe((data) => {
-      console.log(data);
       this.datasource.set(data);
     });
   }

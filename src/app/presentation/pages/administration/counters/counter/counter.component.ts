@@ -101,6 +101,8 @@ export class CounterComponent implements OnInit {
   private _getBranchServices(id: string) {
     this.branchService
       .getBranchServices(id)
-      .subscribe((services) => this.services.set(services));
+      .subscribe((services) => {
+        this.services.set(services)
+      });
   }
 }

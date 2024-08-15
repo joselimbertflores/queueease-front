@@ -34,7 +34,7 @@ export class AnnouncementComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private queueRequest: Record<string, string> = {};
 
-  branch = this.customerService.branch();
+  branch = signal(this.customerService.branch());
   advertisements = signal<advertisementResponse[]>([]);
 
   private _notificationEvent$ = new Subject<void>();
@@ -46,6 +46,7 @@ export class AnnouncementComponent implements OnInit {
 
   ngOnInit(): void {
     this._handleNotification();
+    this._listenBranchConfig();
   }
 
   private _listenRequests(): void {
@@ -62,6 +63,19 @@ export class AnnouncementComponent implements OnInit {
         })
       )
       .subscribe();
+  }
+
+  private _listenBranchConfig() {
+    this.announcementService
+      .listenBranchConfig()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        this.branch.update((values) => ({
+          ...values,
+          videos: data.videos,
+          message: data.message,
+        }));
+      });
   }
 
   private _handleRequest(advertisement: advertisementResponse) {

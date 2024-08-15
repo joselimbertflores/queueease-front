@@ -23,14 +23,6 @@ export class AnnouncementService {
     this.socket.disconnect();
   }
 
-  // listenServiceRequests(): Observable<ServiceRequest> {
-  //   return new Observable((observable) => {
-  //     this.socket?.on('new-request', (data: serviceRequestResponse) => {
-  //       observable.next(ServiceRequest.fromResponse(data));
-  //     });
-  //   });
-  // }
-
   listenRequests(): Observable<advertisementResponse> {
     return new Observable((observable) => {
       this.socket.on('announce', (data: advertisementResponse) => {
@@ -39,11 +31,22 @@ export class AnnouncementService {
     });
   }
 
-  listenAnnounces(): Observable<{ url: string | null }> {
+  listenVideoAnnounces(): Observable<{ url: string | null }> {
     return new Observable((observable) => {
       this.socket.on('announce-video', (data: { url: string }) => {
         observable.next(data);
       });
+    });
+  }
+
+  listenBranchConfig(): Observable<{ videos: string[]; message: string }> {
+    return new Observable((observable) => {
+      this.socket.on(
+        'set-config',
+        (data: { videos: string[]; message: string }) => {
+          observable.next(data);
+        }
+      );
     });
   }
 

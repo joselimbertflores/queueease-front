@@ -7,7 +7,7 @@
         <img alt="Header Image" class="header-image" />
       </div>
       <div class="flex-1 flex justify-content-center align-items-center overflow-hidden">
-        <video-player class="video" [urls]="branch.videos" [alertVideoUrl]="branch.alertVideoUrl" />
+        <video-player class="video" [urls]="branch().videos" [alertVideoUrl]="branch().alertVideoUrl" />
       </div>
     </div>
     <!-- RIGHT CONTENT -->
@@ -32,7 +32,7 @@
   <!-- FOOTER  -->
   <div class="w-full white-space-nowrap overflow-hidden relative marquee">
     <span class="text-xl xl:text-6xl font-bold text-blue-700"
-      >{{ branch.message }}
+      >{{ branch().message }}
     </span>
   </div>
 </div>

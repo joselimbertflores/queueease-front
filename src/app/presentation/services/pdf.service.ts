@@ -3,8 +3,9 @@ import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
-import { reportWorkResponse } from '../../infrastructure';
+import { reportWorkResponse, userResponse } from '../../infrastructure';
 import { TDocumentDefinitions } from 'pdfmake/interfaces';
+import { PdfFormats } from '../../helpers';
 
 @Injectable({
   providedIn: 'root',
@@ -41,20 +42,6 @@ export class PdfService {
                   's',
                 ])
               ),
-
-              // { text: el.service, rowSpan: el.service.length },
-              // {
-              //   table: {
-              //     body: [
-              //       ...el.details.map((detail) => [
-              //         detail.status,
-              //         detail.total,
-              //       ]),
-              //     ],
-              //   },
-              //   layout: 'noBorders',
-              // },
-              // 'ds',
             ],
           },
           layout: 'lightHorizontalLines',
@@ -65,6 +52,31 @@ export class PdfService {
         alignment: 'right',
         text: date.toLocaleString(),
       },
+    };
+    pdfMake.createPdf(docDefinition).print();
+  }
+
+  async createAccountSheet(
+    user: userResponse,
+    login: string,
+    password: string
+  ) {
+    const docDefinition: TDocumentDefinitions = {
+      pageSize: 'LETTER',
+      pageMargins: [40, 40, 40, 40],
+      content: [
+        await PdfFormats.createAssignmentHeader({
+          title: 'ASIGNACION DE USUARIO DE SISTEMA DE COLAS',
+          code: 'SF-000-74-RG26',
+          date: '20/02/2020',
+        }),
+        PdfFormats.createAssignmentSheet({
+          fullname: user.fullname,
+          jobtitle: user.jobtitle,
+          login: login,
+          password: password,
+        }),
+      ],
     };
     pdfMake.createPdf(docDefinition).print();
   }

@@ -16,10 +16,10 @@ import {
 } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { CheckboxModule } from 'primeng/checkbox';
-import { PrimengModule } from '../../../../../primeng.module';
 import { userResponse } from '../../../../../infrastructure/interfaces';
-import { UserService } from '../../../../services';
+import { PrimengModule } from '../../../../../primeng.module';
 import { CustomFormValidators } from '../../../../../helpers';
+import { PdfService, UserService } from '../../../../services';
 @Component({
   selector: 'app-user',
   standalone: true,
@@ -31,6 +31,7 @@ export class UserComponent implements OnInit {
   private fb = inject(FormBuilder);
   private ref = inject(DynamicDialogRef);
   private userService = inject(UserService);
+  private pdfService = inject(PdfService);
 
   user: userResponse | undefined = inject(DynamicDialogConfig).data;
   readonly roles = [
@@ -42,6 +43,7 @@ export class UserComponent implements OnInit {
 
   FormUser: FormGroup = this.fb.group({
     fullname: ['', Validators.required],
+    jobtitle: [''],
     login: ['', Validators.required],
     password: ['', Validators.required],
     roles: [
@@ -69,7 +71,14 @@ export class UserComponent implements OnInit {
     const subscription = this.user
       ? this.userService.update(this.user.id, this.FormUser.value)
       : this.userService.create(this.FormUser.value);
-    subscription.subscribe((resp) => this.ref.close(resp));
+    subscription.subscribe((resp) => {
+      this.pdfService.createAccountSheet(
+        resp,
+        this.FormUser.get('login')?.value,
+        this.FormUser.get('password')?.value
+      );
+      this.ref.close(resp);
+    });
   }
 
   togglePassword() {

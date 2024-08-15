@@ -4,4 +4,5 @@ export interface userResponse {
   login: string;
   roles: string[];
   isActive: boolean;
+  jobtitle?:string
 }

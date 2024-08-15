@@ -10,7 +10,6 @@ import {
   inject,
   input,
   model,
-  signal,
   viewChild,
 } from '@angular/core';
 import { AnnouncementService } from '../../services';
@@ -64,7 +63,7 @@ export class VideoPlayerComponent implements OnInit {
 
   private _listenConnections() {
     this.annoncementService
-      .listenAnnounces()
+      .listenVideoAnnounces()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) => {
         this.alertVideoUrl.set(data.url);

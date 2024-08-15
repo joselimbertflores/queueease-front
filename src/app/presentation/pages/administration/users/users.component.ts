@@ -75,7 +75,7 @@ export class UsersComponent implements OnInit {
   update(user: userResponse) {
     const ref = this.dialogService.open(UserComponent, {
       header: 'Edicion Usuario',
-      width: '50rem',
+      width: '40rem',
       data: user,
     });
     ref.onClose.subscribe((result?: userResponse) => {

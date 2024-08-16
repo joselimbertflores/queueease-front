@@ -1,5 +1,5 @@
 <div class="fadein animation-duration-500">
-  <toolbar title="Ventanillas" (onSearch)="search($event)" (onCreate)="create()" />
+  <toolbar title="Ventanillas" [actions]="actions" (onSearch)="search($event)" (onAction)="create()" />
   <p-table
     [value]="datasource()"
     dataKey="id"

@@ -14,6 +14,7 @@ import { PrimengModule } from '../../../../primeng.module';
 import {
   PageProps,
   PaginatorComponent,
+  toolbarActions,
   ToolbarComponent,
 } from '../../../components';
 import { counterResponse } from '../../../../infrastructure/interfaces';
@@ -35,6 +36,10 @@ export class CountersComponent implements OnInit {
   datasource = signal<counterResponse[]>([]);
   datasize = signal(0);
   term = signal<string>('');
+  readonly actions: toolbarActions[] = [
+    { icon: 'pi pi-plus', value: 'create', tooltip: 'Crear' },
+  ];
+
 
   ngOnInit(): void {
     this.getData();
@@ -91,5 +96,15 @@ export class CountersComponent implements OnInit {
     this.index.set(pageIndex);
     this.limit.set(pageSize);
     this.getData();
+  }
+
+  handleActions(action: string) {
+    switch (action) {
+      case 'create':
+        this.create();
+        break;
+      default:
+        break;
+    }
   }
 }

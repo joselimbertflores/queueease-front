@@ -33,7 +33,7 @@ export class SoundService {
       ...this._generatePlayList(firstPart, 'letters'),
       ...this._generatePlayList(secondPart, 'numbers'),
       {
-        path: '../../../assets/audio/phrases/PASE A LA VENTANILLA.mp3',
+        path: '../../../assets/audio/phrases/PASE A VENTANILLA.mp3',
         duration: 2000,
       },
       {

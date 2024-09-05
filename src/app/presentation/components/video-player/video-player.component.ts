@@ -58,7 +58,9 @@ export class VideoPlayerComponent implements OnInit {
       .then((_) => {
         // Autoplay started!
       })
-      .catch((error) => {});
+      .catch((error) => {
+        console.log(error);
+      });
   }
 
   private _listenConnections() {
@@ -68,5 +70,35 @@ export class VideoPlayerComponent implements OnInit {
       .subscribe((data) => {
         this.alertVideoUrl.set(data.url);
       });
+  }
+  onVideoError(event: Event) {
+    const videoElement = event.target as HTMLVideoElement;
+    const error = videoElement.error;
+
+    if (error) {
+      switch (error.code) {
+        case error.MEDIA_ERR_ABORTED:
+          console.error('Video loading aborted.');
+          break;
+        case error.MEDIA_ERR_NETWORK:
+          console.error('A network error caused the video download to fail.');
+          break;
+        case error.MEDIA_ERR_DECODE:
+          console.error(
+            'The video playback was aborted due to a decoding error.'
+          );
+          break;
+        case error.MEDIA_ERR_SRC_NOT_SUPPORTED:
+          console.error(
+            'The video format is not supported or the source is missing.'
+          );
+          break;
+        default:
+          console.error('An unknown error occurred.', error);
+          break;
+      }
+      // Otras acciones como saltar al siguiente video
+      this.playNext();
+    }
   }
 }

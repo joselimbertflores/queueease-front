@@ -1,4 +1,6 @@
-@if(alertVideoUrl()){
+@if(alertVideoUrl()){ @if(alertVideoUrl()?.includes('mystream')){
+<live [url]="alertVideoUrl()!" />
+} @else {
 <iframe
   frameborder="0"
   type="text/html"
@@ -8,7 +10,7 @@
   allow="autoplay;"
 >
 </iframe>
-} @else {
+} } @else {
 <video
   class="h-full w-full"
   [volume]="0.1"

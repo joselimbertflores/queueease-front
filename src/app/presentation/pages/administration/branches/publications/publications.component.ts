@@ -51,7 +51,7 @@ export class PublicationsComponent implements OnInit {
 
   branches = signal<brachResponse[]>([]);
   FormPublication: FormGroup = this.formBuilder.group({
-    url: ['', [Validators.required, CustomFormValidators.urlVideo]],
+    url: ['', [Validators.required]],
     branches: [
       '',
       [Validators.required, CustomFormValidators.minLengthArray(1)],

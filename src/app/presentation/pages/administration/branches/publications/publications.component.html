@@ -31,15 +31,20 @@
             <i class="pi pi-exclamation-triangle" style="font-size: 3rem"></i>
           </div>
           } @else {
-          <iframe
-            frameborder="0"
-            type="text/html"
-            [src]="FormPublication.get('url')?.value | safe"
-            class="w-full h-full"
-            title="Dailymotion Video Player"
-            allow="autoplay;"
-          >
-          </iframe>
+            @if(FormPublication.get('url')?.value.includes('mystream')){
+              <p class="text-center">Conexion Local</p>
+            }
+            @else {
+              <iframe
+              frameborder="0"
+              type="text/html"
+              [src]="FormPublication.get('url')?.value | safe"
+              class="w-full h-full"
+              title="Dailymotion Video Player"
+              allow="autoplay;"
+            >
+            </iframe>
+            }
           }
         </div>
       </div>

@@ -14,11 +14,12 @@ import {
 } from '@angular/core';
 import { AnnouncementService } from '../../services';
 import { SecureUrlPipe } from '../../pipes/secure-url.pipe';
+import { LiveComponent } from '../live/live.component';
 
 @Component({
   selector: 'video-player',
   standalone: true,
-  imports: [CommonModule, SecureUrlPipe],
+  imports: [CommonModule, SecureUrlPipe, LiveComponent],
   templateUrl: './video-player.component.html',
   styleUrl: './video-player.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

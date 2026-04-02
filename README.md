@@ -1,27 +1,47 @@
-# QueueeaseFront
+# Sistema de Colas - Frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.2.
+Aplicación frontend del sistema de **Colas**.
 
-## Development server
+## Descripción
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Este sistema permite emitir fichas, gestionar la atención de usuarios con control de tiempos y operar el servicio por sucursales.
 
-## Code scaffolding
+## Funcionalidades principales
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Emisión de fichas
+- Atención de usuarios
+- Visualización del estado de atención
+- Control de tiempos de atención
+- Gestión por sucursales
 
-## Build
+## Requisitos previos
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Antes de iniciar, asegúrate de tener instalado:
 
-## Running unit tests
+- Node.js
+- npm
+- Angular CLI
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Instalación
 
-## Running end-to-end tests
+```bash
+npm install
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Configuración
 
-## Further help
+Configura las variables y entornos necesarios en los archivos de ambiente del proyecto según corresponda.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Ejecución del proyecto
+
+### Modo desarrollo
+
+```bash
+ng serve
+```
+
+### Modo producción
+
+```bash
+ng build
+```
